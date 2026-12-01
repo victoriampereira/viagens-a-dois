@@ -469,6 +469,7 @@ async function carregar(silencioso){
     const mudou = JSON.stringify(novo) !== JSON.stringify(D);
     D = novo; carregado = true; aplicarCategorias(D.categorias);
     if (mudou || !silencioso) render();
+    setTimeout(completarGoogle, 1500);
   } catch(e) {
     if (e.code === '28000') { chave = null; store.set('vd_chave', null); render(); return; }
     if (!silencioso) { carregado = true; render(); toast('Sem conexão. Tentando de novo…'); }
@@ -1205,6 +1206,34 @@ function folha(titulo, campos, x, opt){
     };
   });
 }
+/* completa foto, nota e mapa do Google em hospedagens e lugares que foram incluídos sem a busca */
+let gRodando = false;
+async function completarGoogle(){
+  if (gRodando || !chave) return; gRodando = true; let mudou = false;
+  try {
+    const alvos = (D.itens || []).filter(i => { const x = i.dados || {};
+      if (x.place_id || x.g_tentado) return false;
+      if (i.tipo === 'hospedagem') return !!x.nome;
+      return i.tipo === 'atividade' && ['historico','refeicao'].includes(x.tipo) && !!x.titulo; }).slice(0, 4);
+    for (const it of alvos) {
+      const x = it.dados, nome = it.tipo === 'hospedagem' ? x.nome : x.titulo;
+      const q = [nome, x.cidade || (x.endereco || '').split(',').slice(-2).join(',')].filter(Boolean).join(', ');
+      const novo = Object.assign({}, x, { g_tentado: true });
+      try {
+        const rs = await buscarLugares(q, viagem(it.viagem_id));
+        if (rs && rs[0] && !rs[0].osm) {
+          const p = await detalheLugar(rs[0]);
+          ['place_id','nota','avaliacoes','lat','lng'].forEach(k => { if (p[k] != null && p[k] !== '') novo[k] = p[k]; });
+          if (!x.foto && p.foto) novo.foto = p.foto;
+          if (p.link) novo.link = p.link;
+          if (!x.endereco && p.endereco) novo.endereco = p.endereco;
+        }
+      } catch(e){}
+      try { await rpc('vd_salvar_item', { p: { id: it.id, viagem_id: it.viagem_id, tipo: it.tipo, dados: novo } }); mudou = true; } catch(e){}
+    }
+  } finally { gRodando = false; }
+  if (mudou) carregar(true);
+}
 async function salvarItem(vid, tipo, id, dados){
   try { await rpc('vd_salvar_item', { p: { id: id || null, viagem_id: vid, tipo, dados } }); await carregar(true); toast('Salvo'); }
   catch(e){ toast(e.message); }
@@ -1490,7 +1519,7 @@ function render(){
 function emFormulario(){ return /^#\/(novo|gasto\/|nova-viagem|limite)/.test(location.hash) || document.querySelector('.veil') || (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)); }
 
 /* ---------- atualização automática ---------- */
-const VERSAO = '2026-10-27-48';
+const VERSAO = '2026-10-27-49';
 async function checarVersao(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
