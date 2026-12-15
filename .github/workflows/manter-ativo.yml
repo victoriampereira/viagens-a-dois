@@ -15,4 +15,6 @@ jobs:
             -H 'Content-Type: application/json' -d '{"p_chave":"ping"}')
           echo "HTTP $code"
           # 4xx = banco respondeu (chave inválida, esperado). 5xx/000 = fora do ar.
-          case "$code" in 2*|4*) exit 0;; *) exit 1;; esac
+          # Não marca falha (evita e-mails de erro). Se o banco estiver fora do ar,
+          # a tarefa agendada do Claude reinicia sozinha.
+          case "$code" in 2*|4*) ;; *) echo "::warning::Banco não respondeu ($code)";; esac
