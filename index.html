@@ -579,7 +579,8 @@ function rotuloNo(v, st){
 }
 function telaViagens(){
   const dest = destaque();
-  const ordem = [...D.viagens].sort((a, b) => porData(b, a)); /* linha do tempo: as mais novas no topo, as mais antigas embaixo */
+  const fimKey = v => v.fim || v.inicio || '0000';
+  const ordem = [...D.viagens].sort((a, b) => fimKey(a) !== fimKey(b) ? (fimKey(a) < fimKey(b) ? 1 : -1) : porData(b, a)); /* linha do tempo: pela data de volta; a que termina depois fica no topo */
   const nos = ordem.map(v => {
     const r = resumo(v.id), st = status(v), lim = Number(v.limite) || 0, grande = dest && v.id === dest.id;
     const meta = fmtPeriodo(v);
