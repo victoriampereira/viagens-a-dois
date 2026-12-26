@@ -578,7 +578,7 @@ function rotuloNo(v, st){
   return MESES[d.getMonth()] + '/' + String(d.getFullYear()).slice(2);
 }
 function telaViagens(){
-  const dest = destaque();
+  const dest = proximas()[0] || null; /* só destaca viagem em andamento ou futura; as que já acabaram ficam todas em cinza */
   const fimKey = v => v.fim || v.inicio || '0000';
   const ordem = [...D.viagens].sort((a, b) => fimKey(a) !== fimKey(b) ? (fimKey(a) < fimKey(b) ? 1 : -1) : porData(b, a)); /* linha do tempo: pela data de volta; a que termina depois fica no topo */
   const nos = ordem.map(v => {
@@ -1520,7 +1520,7 @@ function render(){
 function emFormulario(){ return /^#\/(novo|gasto\/|nova-viagem|limite)/.test(location.hash) || document.querySelector('.veil') || (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)); }
 
 /* ---------- atualização automática ---------- */
-const VERSAO = '2026-10-27-49';
+const VERSAO = '2026-10-27-50';
 async function checarVersao(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
