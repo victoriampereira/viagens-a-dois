@@ -10,9 +10,9 @@ jobs:
       - name: Consulta o Supabase para ele não pausar
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
-            'https://exfyhevmtpuxnmaifcuw.supabase.co/rest/v1/rpc/vd_dados' \
+            'https://exfyhevmtpuxnmaifcuw.supabase.co/rest/v1/rpc/vd_ping' \
             -H 'apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV4ZnloZXZtdHB1eG5tYWlmY3V3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwNTc5MzksImV4cCI6MjEwODYzMzkzOX0.KS56ZtUqoK3PB0iYlI36Tt-mFAiAKcEErSZ_t0F5KzE' -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV4ZnloZXZtdHB1eG5tYWlmY3V3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwNTc5MzksImV4cCI6MjEwODYzMzkzOX0.KS56ZtUqoK3PB0iYlI36Tt-mFAiAKcEErSZ_t0F5KzE' \
-            -H 'Content-Type: application/json' -d '{"p_chave":"ping"}')
+            -H 'Content-Type: application/json' -d '{}')
           echo "HTTP $code"
           # 4xx = banco respondeu (chave inválida, esperado). 5xx/000 = fora do ar.
           # Não marca falha (evita e-mails de erro). Se o banco estiver fora do ar,
